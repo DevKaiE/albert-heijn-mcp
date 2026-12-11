@@ -455,8 +455,8 @@ export function registerRecipeTools(server: McpServer, ctx: ToolContext): void {
         "Get the user's meal plan from the Albert Heijn app's weekplanner, per day from today (about two weeks): " +
         "planned Allerhande recipes, their own recipes, products and notes. " +
         "Use the recipe_id of a planned Allerhande recipe with ah_get_recipe or ah_add_recipe_to_shopping_list, " +
-        "e.g. to shop for the week's dinners; the user's own recipes (own_recipe_id) can't be opened with those tools. " +
-        "incomplete=true means AH failed on some days or entries, so some may be missing or shown as type other. Planning recipes is done in the AH app.",
+        "e.g. to shop for the week's dinners, and the user's own recipes (own_recipe_id) with ah_get_own_recipe. " +
+        "incomplete=true means AH failed on some days or entries, so some may be missing or shown as type other. Plan recipes with ah_add_to_meal_plan.",
       input: {
         include_empty_days: z.boolean().optional().describe("Also list days with nothing planned (default false)"),
       },
@@ -508,7 +508,7 @@ export function registerRecipeTools(server: McpServer, ctx: ToolContext): void {
           ? undefined
           : incomplete
             ? "Some of the meal plan could not be loaded from AH, and the rest is empty; check the AH app."
-            : `The meal plan is empty${range}. Recipes are planned in the AH app.`,
+            : `The meal plan is empty${range}.`,
       );
     },
   );

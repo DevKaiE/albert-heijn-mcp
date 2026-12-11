@@ -4,6 +4,7 @@ import { registerBonusTools } from "./bonus.ts";
 import { registerCartTools } from "./cart.ts";
 import type { ToolContext } from "./common.ts";
 import { registerFavoriteListTools } from "./favorites.ts";
+import { registerMealPlanTools } from "./mealPlan.ts";
 import { registerOrderTools } from "./orders.ts";
 import { registerProductTools } from "./products.ts";
 import { registerReceiptTools } from "./receipts.ts";
@@ -18,6 +19,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
   registerProductTools(server, ctx);
   registerBonusTools(server, ctx);
   registerRecipeTools(server, ctx);
+  registerMealPlanTools(server, ctx);
   registerStoreTools(server, ctx);
   registerShoppingListTools(server, ctx);
   registerFavoriteListTools(server, ctx);

@@ -46,16 +46,17 @@ const REDIS_KEY = "albert-heijn-mcp:tokens";
  * whose disk doesn't survive a restart (e.g. Render's free plan).
  * shortcut: the lock is still a local file, so run one instance only.
  */
-const usesRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL);
+export const usesRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL);
 
-async function redis<T>(...command: string[]): Promise<T> {
+/** Runs a Redis command, e.g. redis("GET", key). */
+export async function redis<T>(...command: string[]): Promise<T> {
   const res = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` },
     body: JSON.stringify(command),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`token storage (Upstash) answered HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`storage (Upstash) answered HTTP ${res.status}`);
   return ((await res.json()) as { result: T }).result;
 }
 
