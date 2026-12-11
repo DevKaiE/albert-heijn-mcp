@@ -23,8 +23,8 @@ export async function getRecipeCollections(c: AhClient): Promise<RecipeCollectio
 
 /** Saves an Allerhande recipe in the collection with this name, creating it if needed. */
 export async function saveRecipe(c: AhClient, recipeId: number, collection: string): Promise<void> {
-  const existing = (await getRecipeCollections(c)).find((x) => x.name.toLowerCase() === collection.toLowerCase());
-  let id = existing?.id;
+  const collections = await getRecipeCollections(c);
+  let id = collections.find((x) => x.name.toLowerCase() === collection.toLowerCase())?.id;
   if (id === undefined) {
     const mutation = `mutation CreateRecipeCollection($name: String!) {
   recipeCollectionCreateCategoryV2(name: $name) { status errorMessage result { id } }
@@ -36,10 +36,16 @@ export async function saveRecipe(c: AhClient, recipeId: number, collection: stri
     id = data.recipeCollectionCreateCategoryV2.result?.id;
     if (id === undefined) throw new Error("AH created the recipe collection but returned no id");
   }
+  const current = collections.filter((x) => x.list.some((r) => r.id === recipeId)).map((x) => x.id);
+  await setCollections(c, recipeId, [...new Set([...current, id])]);
+}
+
+/** Puts a saved recipe in these collections and takes it out of the others. */
+async function setCollections(c: AhClient, recipeId: number, categoryIds: number[]): Promise<void> {
   const mutation = `mutation SaveRecipe($recipeId: Int!, $categoryIds: [Int!]!) {
   recipeCollectionAssignRecipeToCategories(recipeId: $recipeId, categoryIds: $categoryIds) { status errorMessage }
 }`;
-  const data = await c.graphql<{ recipeCollectionAssignRecipeToCategories: MutationResult }>(mutation, { recipeId, categoryIds: [id] });
+  const data = await c.graphql<{ recipeCollectionAssignRecipeToCategories: MutationResult }>(mutation, { recipeId, categoryIds });
   checkMutation(data.recipeCollectionAssignRecipeToCategories);
 }
 
@@ -77,6 +83,8 @@ export async function createOwnRecipe(
 }
 
 export async function deleteOwnRecipe(c: AhClient, id: number): Promise<void> {
+  // AH leaves a deleted recipe in its collections, as an empty entry.
+  await setCollections(c, id, []);
   const mutation = `mutation DeleteOwnRecipe($id: Int!) { recipeDeleteMemberRecipe(id: $id) { status errorMessage } }`;
   const data = await c.graphql<{ recipeDeleteMemberRecipe: MutationResult }>(mutation, { id });
   checkMutation(data.recipeDeleteMemberRecipe);
