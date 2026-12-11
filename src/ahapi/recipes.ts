@@ -1,5 +1,5 @@
 import { log } from "../log.ts";
-import type { AhClient } from "./client.ts";
+import { AH_DOMAIN, type AhClient } from "./client.ts";
 
 /** Allerhande recipe search result. */
 export interface RecipeSummary {
@@ -36,13 +36,13 @@ export interface Recipe {
   nutritions?: Record<"energy" | "carbohydrates" | "fat" | "protein", Nutrition | null> | null;
 }
 
-const AH_WEB = new URL("https://www.ah.nl/");
+const AH_WEB = new URL(`https://www.${AH_DOMAIN}/`);
 
 export function recipeUrl(id: number, slug: string): string {
   return new URL(`/allerhande/recept/R-R${id}/${encodeURIComponent(slug)}`, AH_WEB).href;
 }
 
-/** href (a path from AH) on www.ah.nl, or fallback if it would lead to another site. */
+/** href (a path from AH) on www.ah.be, or fallback if it would lead to another site. */
 export function ahPageUrl(href: string, fallback: string): string {
   const url = URL.parse(href, AH_WEB.href);
   return url?.origin === AH_WEB.origin ? url.href : fallback;

@@ -1,4 +1,4 @@
-import { type AhClient, hasStatus } from "./client.ts";
+import { AH_DOMAIN, type AhClient, hasStatus } from "./client.ts";
 
 /** Product card from search and detail responses. */
 export interface Product {
@@ -31,7 +31,7 @@ export function productPrices(p: Product): { regular: number; bonus: number } {
   return { regular, bonus: p.isBonus && now < regular ? now : 0 };
 }
 
-/** Product page on ah.nl: /producten/product/wi<id>/<title slug>. */
+/** Product page on ah.be: /producten/product/wi<id>/<title slug>. */
 export function productUrl(id: number, title = ""): string {
   const slug = title
     .normalize("NFKD")
@@ -39,7 +39,7 @@ export function productUrl(id: number, title = ""): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-  return `https://www.ah.nl/producten/product/wi${id}${slug ? `/${slug}` : ""}`;
+  return `https://www.${AH_DOMAIN}/producten/product/wi${id}${slug ? `/${slug}` : ""}`;
 }
 
 /** URL of the first image, or "". */
@@ -251,37 +251,37 @@ export interface Category {
 }
 
 /**
- * AH's top-level categories (the aisles of ah.nl). The API has no list of them since the product-shelves
+ * AH's top-level categories (the aisles of ah.be). The API has no list of them since the product-shelves
  * endpoints were removed, and the search facets only name a sample of narrower categories.
  */
 export const TOP_CATEGORIES: readonly Category[] = [
-  { id: 6401, name: "Groente, aardappelen" },
-  { id: 20885, name: "Fruit, verse sappen" },
-  { id: 1301, name: "Maaltijden, salades" },
-  { id: 9344, name: "Vlees" },
-  { id: 1651, name: "Vis" },
-  { id: 20128, name: "Vegetarisch, vegan en plantaardig" },
-  { id: 5481, name: "Vleeswaren" },
-  { id: 1192, name: "Kaas" },
-  { id: 1730, name: "Zuivel, eieren" },
-  { id: 1355, name: "Bakkerij" },
-  { id: 4246, name: "Glutenvrij" },
-  { id: 20824, name: "Borrel, chips, snacks" },
-  { id: 1796, name: "Pasta, rijst, wereldkeuken" },
-  { id: 6409, name: "Soepen, sauzen, kruiden, olie" },
-  { id: 20129, name: "Koek, snoep, chocolade" },
-  { id: 6405, name: "Ontbijtgranen, beleg" },
-  { id: 2457, name: "Tussendoortjes" },
-  { id: 5881, name: "Diepvries" },
-  { id: 1043, name: "Koffie, thee" },
-  { id: 20130, name: "Frisdrank, sappen, water" },
-  { id: 6406, name: "Bier, wijn, aperitieven" },
-  { id: 11717, name: "Gezondheid en sport" },
-  { id: 1045, name: "Drogisterij" },
-  { id: 18521, name: "Baby en kind" },
-  { id: 1165, name: "Huishouden" },
-  { id: 18519, name: "Huisdier" },
-  { id: 1057, name: "Koken, tafelen, vrije tijd" },
+  { id: 23421, name: "Groenten, aardappelen" },
+  { id: 22495, name: "Fruit, verse sappen" },
+  { id: 22304, name: "Maaltijden, salades" },
+  { id: 23997, name: "Vlees" },
+  { id: 21595, name: "Vis" },
+  { id: 22665, name: "Vegetarisch, vegan en plantaardig" },
+  { id: 23147, name: "Charcuterie" },
+  { id: 23373, name: "Kaas" },
+  { id: 21622, name: "Zuivel, eieren" },
+  { id: 21507, name: "Bakkerij" },
+  { id: 22279, name: "Glutenvrij" },
+  { id: 22553, name: "Aperitiefhapjes, chips, snacks" },
+  { id: 21645, name: "Pasta, rijst, wereldkeuken" },
+  { id: 23429, name: "Soepen, sauzen, kruiden, olie" },
+  { id: 22666, name: "Koek, snoep, chocolade" },
+  { id: 23425, name: "Ontbijtgranen, beleg" },
+  { id: 21967, name: "Tussendoortjes" },
+  { id: 23238, name: "Diepvries" },
+  { id: 21399, name: "Koffie, thee" },
+  { id: 22667, name: "Frisdrank, sappen, water" },
+  { id: 23426, name: "Bier, wijn, aperitieven" },
+  { id: 21400, name: "Verzorging en hygiëne" },
+  { id: 24473, name: "Gezondheid en sport" },
+  { id: 21442, name: "Huishouden" },
+  { id: 22783, name: "Baby en kind" },
+  { id: 22782, name: "Huisdier" },
+  { id: 21404, name: "Koken, tafelen, vrije tijd" },
 ];
 
 const TOP_CATEGORY_IDS = new Set(TOP_CATEGORIES.map((t) => t.id));

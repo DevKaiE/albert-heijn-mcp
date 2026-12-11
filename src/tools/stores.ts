@@ -44,7 +44,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext): void {
         ),
       },
       description:
-        "Find Albert Heijn stores near a Dutch postal code. " +
+        "Find Albert Heijn stores near a Belgian postal code. " +
         "If no postal_code is given, uses the address from the member profile and lists the member's favourite store " +
         "(set in the AH app) first. The favourite store is marked favorite: true. " +
         "Returns store id (use this for ah_get_last_chance_items), name, type, and address.",
@@ -52,7 +52,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext): void {
         postal_code: z
           .string()
           .optional()
-          .describe("Dutch postal code, e.g. '1234AB'. Optional — falls back to member address."),
+          .describe("Belgian postal code, e.g. '2000'. Optional — falls back to member address."),
       },
     },
     async (c, { postal_code }) => {
@@ -126,7 +126,7 @@ export function registerStoreTools(server: McpServer, ctx: ToolContext): void {
         postal_code: z
           .string()
           .optional()
-          .describe("Dutch postal code (e.g. '1234AB') to find the nearest store when store_id is not known."),
+          .describe("Belgian postal code (e.g. '2000') to find the nearest store when store_id is not known."),
       },
     },
     async (c, args) => {
@@ -191,7 +191,7 @@ async function chooseStore(
   if (!code) {
     throw new Error(
       "no store to look in: no favourite store is set in the AH app and the member profile has no address. " +
-        'Provide store_id or postal_code, e.g. {"store_id": 1234} or {"postal_code": "1011AB"}',
+        'Provide store_id or postal_code, e.g. {"store_id": 1234} or {"postal_code": "2000"}',
     );
   }
   const nearest = (await searchStores(c, code))[0];

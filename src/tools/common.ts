@@ -138,7 +138,7 @@ export function addTool<Shape extends z.ZodRawShape>(
   );
 }
 
-/** Appended to tools whose results have ah.nl links; tool descriptions reach the model in every client. */
+/** Appended to tools whose results have ah.be links; tool descriptions reach the model in every client. */
 const LINK_HINT = " When you mention a product or recipe from the result, link its name to its url.";
 
 /** Reports whether results of this output shape include a url field anywhere. */

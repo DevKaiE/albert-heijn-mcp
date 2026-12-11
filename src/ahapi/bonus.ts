@@ -1,4 +1,4 @@
-import { type AhClient, checkMutation } from "./client.ts";
+import { AH_DOMAIN, type AhClient, APPLICATION, checkMutation } from "./client.ts";
 import { fromGraphqlProduct, GRAPHQL_PRODUCT_FIELDS, type GraphqlProduct, type Product } from "./products.ts";
 
 /** Weekly bonus period. Index 0 is this week; next week appears a few days before it starts. */
@@ -37,9 +37,9 @@ export async function getBonusPeriods(c: AhClient): Promise<BonusPeriod[]> {
   });
 }
 
-/** The ah.nl page of a group deal, listing its products. */
+/** The ah.be page of a group deal, listing its products. */
 export function bonusGroupUrl(segmentId: string): string {
-  return `https://www.ah.nl/bonus/groep/${segmentId}`;
+  return `https://www.${AH_DOMAIN}/bonus/groep/${segmentId}`;
 }
 
 /** Group deal, e.g. "2+1 gratis". */
@@ -61,7 +61,7 @@ export interface BonusOffer {
 }
 
 async function fetchSection(c: AhClient, path: string, params: Record<string, string>): Promise<BonusOffer[]> {
-  const query = new URLSearchParams({ application: "AHWEBSHOP", ...params });
+  const query = new URLSearchParams({ application: APPLICATION, ...params });
   const res = await c.request<{ bonusGroupOrProducts?: { product?: Product; bonusGroup?: BonusGroup }[] }>(
     `/mobile-services/bonuspage/v2/${path}?${query}`,
   );

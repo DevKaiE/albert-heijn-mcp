@@ -4,6 +4,7 @@ import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import type { Readable, Writable } from "node:stream";
+import { AH_DOMAIN } from "../ahapi/index.ts";
 import { log } from "../log.ts";
 import { findCode } from "./login.ts";
 
@@ -237,7 +238,7 @@ export async function loginInWindow<T>(
         break;
       }
       case "Network.requestWillBeSent": {
-        // Only the tab's own page: an embedded frame or image could be sent there through an ah.nl redirect.
+        // Only the tab's own page: an embedded frame or image could be sent there through an ah.be redirect.
         const main = msg.sessionId ? mainFrames.get(msg.sessionId) : undefined;
         if (p.type === "Document" && main && p.frameId === main.id && p.redirectResponse && isAhPage(p.redirectResponse.url)) {
           return redirectCode(p.request?.url);
@@ -344,7 +345,7 @@ function redirectCode(url: string | undefined): string | undefined {
 /** Reports whether url is a page of AH's login site, which sends the browser to the appie:// link. */
 function isAhPage(url: string): boolean {
   try {
-    return new URL(url).hostname === "login.ah.nl";
+    return new URL(url).hostname === `login.${AH_DOMAIN}`;
   } catch {
     return false;
   }

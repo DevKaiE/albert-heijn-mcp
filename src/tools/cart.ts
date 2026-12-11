@@ -33,7 +33,7 @@ import { orderView, viewOrder } from "./views.ts";
 const NO_ACTIVE_ORDER =
   "there is no active delivery order to change: " +
   "to collect products, use the shopping list (ah_add_to_shopping_list); " +
-  "choosing a delivery slot in the AH app or on ah.nl turns the list into an order";
+  "choosing a delivery slot in the AH app or on ah.be turns the list into an order";
 
 /** undefined if there is no active order. */
 async function activeOrder(c: AhClient): Promise<Order | undefined> {
@@ -82,7 +82,7 @@ export function registerCartTools(server: McpServer, ctx: ToolContext): void {
       kind: "destructive",
       description:
         "Set the quantity of a product in the active Albert Heijn delivery order. " +
-        "Requires an order (started by choosing a delivery slot in the AH app or on ah.nl, which moves the " +
+        "Requires an order (started by choosing a delivery slot in the AH app or on ah.be, which moves the " +
         "shopping list into it); to collect products before that, use ah_add_to_shopping_list. " +
         "Use product_id from ah_search_products or ah_get_cart. " +
         "Set quantity=0 to remove the item (or use ah_remove_from_cart).",
@@ -161,7 +161,7 @@ export function registerCartTools(server: McpServer, ctx: ToolContext): void {
       },
       description:
         "List the delivery time windows Albert Heijn offers at the member's address, per day (Dutch time). " +
-        "Booking a slot is only possible in the AH app or on ah.nl; this shows when delivery is possible. " +
+        "Booking a slot is only possible in the AH app or on ah.be; this shows when delivery is possible. " +
         "Returns date, windows like '15:00-17:00', and the minimum order value for delivery that day in euros.",
       input: {
         days: z.number().int().optional().describe("Number of days with slots to return (default 7)"),

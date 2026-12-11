@@ -7,15 +7,17 @@ export interface Store {
   address?: { street?: string; houseNumber?: string; postalCode?: string; city?: string };
 }
 
-/** Stores nearest to a Dutch postal code. */
+/** Stores nearest to a Belgian postal code. */
 export async function searchStores(c: AhClient, postalCode: string): Promise<Store[]> {
   const query = `query SearchStores($filter: StoresFilterInput) {
   storesSearch(filter: $filter, limit: 5) {
-    result { id name storeType address { street houseNumber postalCode city } }
+    result { id name storeType address { street houseNumber postalCode city countryCode } }
   }
 }`;
-  const data = await c.graphql<{ storesSearch: { result: Store[] | null } }>(query, { filter: { postalCode } });
-  return data.storesSearch.result ?? [];
+  type Found = Store & { address?: { countryCode?: string } };
+  const data = await c.graphql<{ storesSearch: { result: Found[] | null } }>(query, { filter: { postalCode } });
+  // shortcut: AH looks a Belgian code up as a Dutch one and returns Dutch stores, so this finds none; only the favourite store works.
+  return (data.storesSearch.result ?? []).filter((s) => s.address?.countryCode === "BEL");
 }
 
 /** The member's favourite store, as set in the AH app, or undefined if none is set. */

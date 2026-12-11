@@ -1,7 +1,7 @@
-import { type AhClient, CLIENT_NAME } from "./client.ts";
+import { AH_DOMAIN, type AhClient, CLIENT_NAME } from "./client.ts";
 
 /** AH login page. After login it redirects to appie://login-exit?code=... (see exchangeCode). */
-export const LOGIN_URL = `https://login.ah.nl/login?client_id=${CLIENT_NAME}&response_type=code&redirect_uri=appie://login-exit`;
+export const LOGIN_URL = `https://login.${AH_DOMAIN}/login?client_id=${CLIENT_NAME}&response_type=code&redirect_uri=appie://login-exit`;
 
 /** Response of the token endpoints. */
 export interface Token {

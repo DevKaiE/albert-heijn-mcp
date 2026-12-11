@@ -323,7 +323,7 @@ export function registerProductTools(server: McpServer, ctx: ToolContext): void 
       kind: "readOnly",
       description:
         "List Albert Heijn's product categories, e.g. 'Groente, aardappelen' or 'Kaas'. " +
-        "Without parent_id returns the top-level categories (the aisles of ah.nl); with a parent_id, its subcategories " +
+        "Without parent_id returns the top-level categories (the aisles of ah.be); with a parent_id, its subcategories " +
         "with their product counts. Categories overlap, so a subcategory can also appear under other parents. " +
         "Pass a category id as category_id to ah_search_products to search or list products in it.",
       input: {

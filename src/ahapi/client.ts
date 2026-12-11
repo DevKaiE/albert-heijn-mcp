@@ -4,10 +4,13 @@ import { describeError, type LogSafe } from "../log.ts";
 
 // The API expects the official iOS app. If AH starts rejecting requests,
 // update the version and user agent to the current app release first.
-export const CLIENT_NAME = "appie-ios";
+// This fork is for Belgian accounts (ah.be); upstream's are "appie-ios", "AHWEBSHOP" and "ah.nl".
+export const CLIENT_NAME = "appie-be-ios";
+export const APPLICATION = "AHBEWEBSHOP";
+export const AH_DOMAIN = "ah.be";
 const CLIENT_VERSION = "9.48";
 const USER_AGENT = "Appie/9.48 (iPhone17,3; iPhone; CPU OS 26_1 like Mac OS X)";
-const BASE_URL = "https://api.ah.nl";
+const BASE_URL = `https://api.${AH_DOMAIN}`;
 const TIMEOUT_MS = 30_000;
 
 /**
@@ -111,7 +114,7 @@ export class AhClient {
       "User-Agent": USER_AGENT,
       "x-client-name": CLIENT_NAME,
       "x-client-version": CLIENT_VERSION,
-      "x-application": "AHWEBSHOP",
+      "x-application": APPLICATION,
       Accept: "application/json",
     };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
