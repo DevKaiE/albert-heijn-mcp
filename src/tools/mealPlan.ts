@@ -91,9 +91,9 @@ export function registerMealPlanTools(server: McpServer, ctx: ToolContext): void
           return {
             name: col.name,
             recipes: col.list.map(({ id, type }) => {
-              if (type?.includes("MEMBER")) return { own_recipe_id: id };
               const r = details.get(id);
-              return { title: `${r?.title} [${type}]`, recipe_id: id, url: r?.slug ? recipeUrl(id, r.slug) : undefined };
+              if (type === "O") return { title: r?.title, own_recipe_id: id };
+              return { title: r?.title, recipe_id: id, url: r?.slug ? recipeUrl(id, r.slug) : undefined };
             }),
           };
         }),

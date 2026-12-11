@@ -7,9 +7,9 @@ export interface RecipeCollection {
   id: number;
   name: string;
   isDefault: boolean;
-  /** Every saved recipe, by id and AH's type. */
+  /** Every saved recipe, by id and AH's type: "A" for Allerhande, "O" for the member's own. */
   list: { id: number; type?: string | null }[];
-  /** Details of the Allerhande ones. */
+  /** Their details. */
   recipes: ({ id: number; title: string; slug?: string | null } | null)[];
 }
 
