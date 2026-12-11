@@ -39,14 +39,40 @@ export class DamagedTokensError extends Error {
   }
 }
 
-/** Returns undefined if the file does not exist. */
+const REDIS_KEY = "albert-heijn-mcp:tokens";
+
+/**
+ * With UPSTASH_REDIS_REST_URL set, tokens are kept in Upstash Redis instead of the file, for hosts
+ * whose disk doesn't survive a restart (e.g. Render's free plan).
+ * shortcut: the lock is still a local file, so run one instance only.
+ */
+const usesRedis = () => Boolean(process.env.UPSTASH_REDIS_REST_URL);
+
+async function redis<T>(...command: string[]): Promise<T> {
+  const res = await fetch(process.env.UPSTASH_REDIS_REST_URL!, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}` },
+    body: JSON.stringify(command),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`token storage (Upstash) answered HTTP ${res.status}`);
+  return ((await res.json()) as { result: T }).result;
+}
+
+/** Returns undefined if no tokens are stored. */
 export async function loadTokens(path: string): Promise<TokenFile | undefined> {
   let data: string;
-  try {
-    data = await readFile(path, "utf8");
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-    throw err;
+  if (usesRedis()) {
+    const stored = await redis<string | null>("GET", REDIS_KEY);
+    if (stored === null) return undefined;
+    data = stored;
+  } else {
+    try {
+      data = await readFile(path, "utf8");
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+      throw err;
+    }
   }
   let tf: Partial<TokenFile> | undefined;
   try {
@@ -60,8 +86,24 @@ export async function loadTokens(path: string): Promise<TokenFile | undefined> {
   return tf as TokenFile;
 }
 
-/** Writes atomically with mode 0600. */
+/** Deletes the stored tokens, even if corrupt. Returns whether there were any. */
+export async function deleteTokens(path: string): Promise<boolean> {
+  if (usesRedis()) return (await redis<number>("DEL", REDIS_KEY)) > 0;
+  try {
+    await rm(path);
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw err;
+  }
+}
+
+/** Writes atomically; a file gets mode 0600. */
 export async function saveTokens(path: string, tf: TokenFile): Promise<void> {
+  if (usesRedis()) {
+    await redis("SET", REDIS_KEY, JSON.stringify(tf));
+    return;
+  }
   await mkdir(dirname(path), { recursive: true, mode: 0o700 });
   // A new, random name: "wx" refuses an existing file or symlink, which someone else could have placed there.
   const tmp = `${path}.${randomUUID()}.tmp`;

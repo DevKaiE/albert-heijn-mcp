@@ -1,7 +1,6 @@
-import { rm } from "node:fs/promises";
 import { AhClient, ContextError, exchangeCode, fullName, getMember, hasStatus, isUnauthorized, type Member, refreshToken, wrapError } from "../ahapi/index.ts";
 import type { LogSafe } from "../log.ts";
-import { DamagedTokensError, loadTokens, saveTokens, type TokenFile, toTokenFile, withFileLock } from "./tokens.ts";
+import { DamagedTokensError, deleteTokens, loadTokens, saveTokens, type TokenFile, toTokenFile, withFileLock } from "./tokens.ts";
 
 /** Refresh this long before the access token expires. */
 const REFRESH_MARGIN_MS = 60_000;
@@ -196,14 +195,12 @@ export class Session {
     });
   }
 
-  /** Deletes the tokens file, even if corrupt. Returns whether it existed. */
+  /** Deletes the stored tokens, even if corrupt. Returns whether there were any. */
   logout(): Promise<boolean> {
     return this.#withLock(async () => {
       try {
-        await rm(this.tokensPath);
-        return true;
+        return await deleteTokens(this.tokensPath);
       } catch (err) {
-        if ((err as NodeJS.ErrnoException).code === "ENOENT") return false;
         throw wrapError("remove tokens", err);
       }
     });

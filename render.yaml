@@ -4,22 +4,21 @@ services:
     name: albert-heijn-mcp
     runtime: node
     region: frankfurt
-    # Not "free": AH rotates its tokens on every refresh, so they need a persistent disk.
-    plan: starter
+    # The free plan's disk is wiped on every restart, so the AH login lives in Upstash Redis.
+    plan: free
     buildCommand: npm ci --include=dev --ignore-scripts && npm run build
     startCommand: AH_MCP_BASE_URL=$RENDER_EXTERNAL_URL node dist/index.js --transport streamable-http
     healthCheckPath: /.well-known/oauth-authorization-server
-    disk:
-      name: data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: AH_MCP_HOST
         value: 0.0.0.0
       - key: AH_MCP_PORT
         value: 10000
-      - key: AH_TOKENS_PATH
-        value: /var/data/tokens.json
+      # From the Redis database's REST API section on console.upstash.com; Render asks for them.
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
       # The password for the OAuth login page; copy it from the service's Environment tab.
       - key: AH_MCP_TOKEN
         generateValue: true
