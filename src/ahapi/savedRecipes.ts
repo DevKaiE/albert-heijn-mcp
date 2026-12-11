@@ -37,11 +37,8 @@ export async function saveRecipe(c: AhClient, recipeId: number, collection: stri
     if (id === undefined) throw new Error("AH created the recipe collection but returned no id");
   }
   const current = collections.filter((x) => x.list.some((r) => r.id === recipeId)).map((x) => x.id);
-  await setCollections(c, recipeId, [...new Set([...current, id])]);
-}
-
-/** Puts a saved recipe in these collections and takes it out of the others. */
-async function setCollections(c: AhClient, recipeId: number, categoryIds: number[]): Promise<void> {
+  // AH may take the recipe out of collections that aren't listed, so list the current ones too.
+  const categoryIds = [...new Set([...current, id])];
   const mutation = `mutation SaveRecipe($recipeId: Int!, $categoryIds: [Int!]!) {
   recipeCollectionAssignRecipeToCategories(recipeId: $recipeId, categoryIds: $categoryIds) { status errorMessage }
 }`;
@@ -83,8 +80,6 @@ export async function createOwnRecipe(
 }
 
 export async function deleteOwnRecipe(c: AhClient, id: number): Promise<void> {
-  // AH leaves a deleted recipe in its collections, as an empty entry.
-  await setCollections(c, id, []);
   const mutation = `mutation DeleteOwnRecipe($id: Int!) { recipeDeleteMemberRecipe(id: $id) { status errorMessage } }`;
   const data = await c.graphql<{ recipeDeleteMemberRecipe: MutationResult }>(mutation, { id });
   checkMutation(data.recipeDeleteMemberRecipe);

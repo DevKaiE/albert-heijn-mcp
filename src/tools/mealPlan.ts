@@ -90,9 +90,10 @@ export function registerMealPlanTools(server: McpServer, ctx: ToolContext): void
           const details = new Map(col.recipes.flatMap((r) => (r ? [[r.id, r] as const] : [])));
           return {
             name: col.name,
-            recipes: col.list.map(({ id, type }) => {
+            recipes: col.list.flatMap(({ id, type }) => {
               const r = details.get(id);
-              if (type === "O") return { title: r?.title, own_recipe_id: id };
+              // AH keeps deleted own recipes in the list, without details.
+              if (type === "O") return r ? { title: r.title, own_recipe_id: id } : [];
               return { title: r?.title, recipe_id: id, url: r?.slug ? recipeUrl(id, r.slug) : undefined };
             }),
           };
